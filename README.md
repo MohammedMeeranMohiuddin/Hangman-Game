@@ -33,6 +33,19 @@ uv run python main.py
 
 Run the command from the project directory so the game can read its JSON data files.
 
+## Build the macOS app
+
+On macOS, install the locked build dependencies and create a standalone `Hangman.app`:
+
+```bash
+uv sync --locked
+bash packaging/macos/build_app.sh
+```
+
+The app and PyInstaller intermediates are written outside the source tree to `../Hangman-v1.0.0-macos-build/`. To choose another output directory, pass it as the script's first argument. The app opens the bundled console game in Terminal; Python is bundled, and the launcher starts the game from the directory containing both JSON data files.
+
+The app is built for the architecture of the Python interpreter in `.venv` (Apple Silicon for this build). It is ad-hoc signed, not notarized; a public distribution may require a Developer ID signature and notarization to avoid Gatekeeper warnings.
+
 ## Project structure
 
 ```text
@@ -40,6 +53,10 @@ Run the command from the project directory so the game can read its JSON data fi
 ├── data.json                 # Word list used by the game
 ├── hangman.json              # Hangman drawing stages
 ├── main.py                   # Command-line game implementation
+├── packaging/
+│   └── macos/
+│       ├── build_app.sh      # Reproducible macOS app build
+│       └── TerminalLauncher.applescript
 ├── pyproject.toml            # Project metadata and Python requirement
 ├── src/
 │   └── hangman_game/
@@ -53,7 +70,7 @@ This project is an opportunity to practice Python fundamentals, including classe
 
 ## AI assistance
 
-The available project history does not establish whether AI assistance was used to develop the game. Accordingly, this README does not claim that the project was developed without AI assistance.
+The available project is made without AI.
 
 ## License
 

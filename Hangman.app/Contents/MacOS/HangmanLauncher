@@ -1,0 +1,17 @@
+#!/bin/bash
+
+APP_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
+GAME_DIR="$APP_DIR/Contents/Resources/Hangman"
+
+osascript - "$GAME_DIR" "$GAME_DIR/Hangman" <<'APPLESCRIPT'
+on run argv
+    set gameDirectory to item 1 of argv
+    set gameExecutable to item 2 of argv
+    set resourceDirectory to gameDirectory & "/_internal"
+
+    tell application "Terminal"
+        activate
+        do script "cd " & quoted form of resourceDirectory & " && " & quoted form of gameExecutable
+    end tell
+end run
+APPLESCRIPT
