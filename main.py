@@ -1,4 +1,6 @@
 import json
+import os
+import platform
 import random
 
 
@@ -7,11 +9,14 @@ class HangmanGame:
         self.data = self.get_data('data.json')
         self.hangman = self.get_data('hangman.json')
 
-        self.words = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+        self.words = 'abcdefghijklmnopqrstuvwxyz'
+        self.invalid_keys = '1234567890`~!@#$%^&*()_+{[}]|:;"<,>.?/}'
 
         self.user_inputs = []
         self.running = True
-        self.tries = 0
+        self.wrong_tries = 0
+
+        self.system = platform.system()
 
     def get_data(self,file_name):
         '''returns the data'''
@@ -19,20 +24,32 @@ class HangmanGame:
             return json.load(data)
 
     def get_word(self):
-        '''returns and index for the word'''
+        '''word'''
         return random.choice(self.data)
 
-    def manage_keys(self,input):
+    def manage_keys(self,letter):
         '''Removes The Keys'''
 
-        #TODO: Add THE Limit to keys and avoid repeated inputs / keys
+    
+        if letter in self.words and letter not in self.invalid_keys:
+            self.words = self.words.replace(letter,'')
+            return False
+        
+        else:
+            if not letter.isascii() or not letter.isalpha():
+                print('Enter Only English Letters')
+                return True
+            else:
+                print('Enter Only "Letters"')
+            return True
 
-        self.words = self.words.replace(input,'')
-
-    def process_word(self,word,user_inputs):
-        '''---'''
+    def process_word(self, word: str, user_inputs: list, current_input: str) -> str:
+        '''Builds the partially revealed word'''
 
         out = ''
+
+        if current_input not in word:
+            self.wrong_tries += 1
 
         for letter in word:
             if letter in user_inputs:
@@ -40,29 +57,77 @@ class HangmanGame:
             else:
                 out += '_'
 
-        print(out)
+        return out
+
+    def restore(self):
+        self.choosen_word = self.get_word()
+        self.wrong_tries = 0
+        self.user_inputs = []
+        self.words = 'abcdefghijklmnopqrstuvwxyz'
+        self.word = '_' * len(self.choosen_word)
 
                
     def run(self):
-        word = self.get_word()
+        self.choosen_word = self.get_word()
+        self.word = '_' * len(self.choosen_word)
         
         while self.running:
-            if self.tries < len(self.hangman) - 1:
-                user_input = input('Enter The Guess : ')
+            print('\n----------------------------')
+            print(self.hangman[self.wrong_tries])
+            print('-----------------------------')
+            print(f'Word:{self.word}')
+            print('-----------------------------')
+            print('Used Words:')
+            for letter in self.user_inputs:
+                print(    letter,end=',')
+            print('\n-----------------------------')
+
+            if self.wrong_tries < len(self.hangman) - 1 and '_' in self.word:
+                user_input = input('Enter The Guess : ').strip().lower()
 
                 if len(user_input) > 1:
-                    print('Enter Only One Word')
+                    print('Enter Only One letter')
+                elif user_input == '':
+                    print('Input Can\'t be Blank')
                 else:
-                        print(self.tries)
-                        print(len(self.hangman))
-                        self.tries += 1
-                        print(self.hangman[self.tries])
+                    is_repeated = self.manage_keys(user_input)
+
+                    if not is_repeated:
                         self.user_inputs.append(user_input)
-                        self.process_word(word,self.user_inputs)
+                        self.word = self.process_word(self.choosen_word,self.user_inputs,user_input)
+
+                    if self.system == 'Darwin':
+                        os.system('clear')
+
+                    else:
+                        os.system('cls')
+
+            elif '_' not in self.word:
+                print('\n|-----------------------------|')
+                print('|           Game Won          |')
+                print('|-----------------------------|')
+                loc_input = input('Will You Like To Play Again (y/n):').lower().strip()
+                if loc_input == 'y':
+                    self.restore()
+                    
+                elif loc_input == 'n':
+                    self.running = False
+                else:
+                    print('Invalid Input')
+
             else:
-                print('Game Over')
-                print(f"The word Was {word}")
-                self.running = False
+                print('\n|-----------------------------|')
+                print('|           Game Over         |')
+                print('|-----------------------------|')
+                print(f"The word Was {self.choosen_word}")
+                loc_input = input('Will You Like To Play Again (y/n):').lower().strip()
+                if loc_input == 'y':
+                    self.restore()
+                    
+                elif loc_input == 'n':
+                    self.running = False
+                else:
+                    print('Invalid Input')
 
 
 
